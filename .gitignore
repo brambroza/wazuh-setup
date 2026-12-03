@@ -1,0 +1,6 @@
+# ห้าม commit รหัส/ไฟล์ติดตั้ง
+*.pass
+*.tar
+wazuh-passwords.txt
+.env
+*.msi
