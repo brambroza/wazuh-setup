@@ -2,7 +2,7 @@
 # สร้างลูกค้าใหม่บน central: group + label + เปิด firewall ให้ site + พิมพ์คำสั่งติดตั้ง agent
 # usage: sudo ./customer/onboard-customer.sh <customer> [site-public-ip-or-cidr ...]
 #   ex:  sudo ./customer/onboard-customer.sh abc 203.0.113.10 198.51.100.0/29
-#   MANAGER=wazuh.goalong.co.th  (ที่อยู่ที่ agent ใช้ต่อ — default = IP แรกของเครื่อง)
+#   MANAGER=<dns-or-ip ของ central>  (ที่อยู่ที่ agent ใช้ต่อ — default = IP แรกของเครื่อง)
 source "$(dirname "$0")/../lib/common.sh"
 require_root
 

@@ -37,7 +37,7 @@ RES=$(curl -sk -u "admin:$AP" -X POST "$DASH/api/saved_objects/_import?overwrite
 unset AP
 if echo "$RES" | grep -q '"success":true'; then
   info "import สำเร็จ: $(echo "$RES" | grep -o '"successCount":[0-9]*')"
-  echo "เปิด: Dashboard ☰ → Dashboards → 'GO Along - Multi-site Security Overview'"
+  echo "เปิด: Dashboard ☰ → Dashboards → 'NIS - Multi-site Security Overview'"
 else
   fail "import ไม่สำเร็จ: $RES"
 fi

@@ -1,6 +1,6 @@
 # wazuh-setup
 
-ติดตั้งและดูแล **Wazuh central (all-in-one บน Ubuntu)** สำหรับ GO Along — ดูแลลูกค้าหลายราย หลาย site จาก central เดียว
+ติดตั้งและดูแล **Wazuh central (all-in-one บน Ubuntu)** สำหรับ NIS — ดูแลลูกค้าหลายราย หลาย site จาก central เดียว
 
 ```
 ลูกค้า A site 1 ─┐  agent (PC/server) ──────────────┐
@@ -107,7 +107,7 @@ sudo tcpdump -ni any udp port 514 -c 5      # แพ็กเก็ตมาถ�
 ```bash
 sudo ./dashboards/import.sh
 ```
-Dashboard ☰ → Dashboards → **GO Along - Multi-site Security Overview**
+Dashboard ☰ → Dashboards → **NIS - Multi-site Security Overview**
 
 - Filter ลูกค้า → site → เครื่อง ด้านบน · KPI level 10+/12+/agent หลุด · ตารางลูกค้า×site · timeline · alert ด่วนล่าสุด · login ผิด
 - ครั้งแรกหลังมี agent ที่มี label แล้ว: Dashboard Management → Index patterns → `wazuh-alerts-*` → 🔄 **Refresh fields** (ให้เห็น `agent.labels.*`)
