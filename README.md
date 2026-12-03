@@ -14,7 +14,8 @@
 | โฟลเดอร์ | ใช้ที่ | ทำอะไร |
 |---|---|---|
 | `central/` | central | เตรียม OS, ติดตั้ง, hardening, เปลี่ยนรหัส, healthcheck |
-| `customer/` | central | onboard ลูกค้า (group + label + firewall) |
+| `customer/` | central | onboard ลูกค้า / site (group + label + firewall) |
+| `dashboards/` | central | dashboard ดูหลายลูกค้า / site (import ได้ทันที) |
 | `agents/` | เครื่องลูกค้า | ติดตั้ง agent Linux / Windows (standalone) |
 | `syslog/` | central หรือ collector | รับ syslog จาก Fortigate / switch / NAS |
 | `devices/` | — | วิธีตั้งค่าแต่ละอุปกรณ์ |
@@ -56,6 +57,12 @@ sudo MANAGER=<ip/dns ของ central> ./customer/onboard-customer.sh abc 203.0
 
 ตั้งชื่อเครื่อง: `<ลูกค้า>-<site>-<เครื่อง>` เช่น `abc-bkk-srv01`
 
+แยก site (ใช้ filter ใน dashboard):
+```bash
+sudo ./customer/add-site.sh abc bkk 203.0.113.10     # group site-abc-bkk + label site=bkk
+```
+agent ของ site นี้ใช้ `GROUP=cust-abc,site-abc-bkk` (อยู่ 2 group → ได้ label customer + site)
+
 ## 3. ติดตั้ง agent
 
 ลงที่: **server ทุกเครื่อง** · PC ฝ่ายบัญชี/HR/ผู้บริหาร/IT ก่อน · collector 1 เครื่องต่อ site (ถ้ามีอุปกรณ์ network)
@@ -95,7 +102,18 @@ sudo tcpdump -ni any udp port 514 -c 5      # แพ็กเก็ตมาถ�
 | เห็นแพ็กเก็ตจาก IP อื่น | โดน NAT → ปิด NAT ใน policy หรือใช้ IP นั้นใน `add-syslog-source.sh` |
 | เห็นแพ็กเก็ตแต่ไม่มีไฟล์ log | `sudo journalctl -u rsyslog -n 20` |
 
-## 5. ใช้งานประจำวัน
+## 5. Dashboard หลาย site
+
+```bash
+sudo ./dashboards/import.sh
+```
+Dashboard ☰ → Dashboards → **GO Along - Multi-site Security Overview**
+
+- Filter ลูกค้า → site → เครื่อง ด้านบน · KPI level 10+/12+/agent หลุด · ตารางลูกค้า×site · timeline · alert ด่วนล่าสุด · login ผิด
+- ครั้งแรกหลังมี agent ที่มี label แล้ว: Dashboard Management → Index patterns → `wazuh-alerts-*` → 🔄 **Refresh fields** (ให้เห็น `agent.labels.*`)
+- แก้แล้วอยาก export กลับเข้า repo: Dashboard Management → Saved objects → Export
+
+## 6. ใช้งานประจำวัน
 
 1. Endpoints summary → agent `Disconnected`?
 2. Threat Hunting → `rule.level >= 10` (24 ชม.)

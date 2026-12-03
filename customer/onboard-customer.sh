@@ -54,4 +54,6 @@ Windows (PowerShell Run as Administrator):
   .\\agents\\install-agent-windows.ps1 -Manager $MANAGER -Group $GROUP -Name $CUST-<site>-<host> -Version $VERSION
 
 ตรวจ: sudo /var/ossec/bin/agent_control -l | grep $CUST
+
+มีหลาย site: sudo ./customer/add-site.sh $CUST <site> <site-ip>  (แนะนำ — ใช้ filter site ใน dashboard)
 MSG
