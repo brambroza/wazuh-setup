@@ -1,0 +1,90 @@
+<!--
+  Synology DSM rules (id 100200-100299)
+  ค้นใน Dashboard: rule.groups: synology
+-->
+<group name="synology,">
+
+  <rule id="100200" level="0">
+    <decoded_as>synology</decoded_as>
+    <description>Synology: event</description>
+  </rule>
+
+  <!-- ===== Login ===== -->
+  <rule id="100201" level="3">
+    <if_sid>100200</if_sid>
+    <match>successfully via</match>
+    <description>Synology: $(dstuser) login $(service) สำเร็จ จาก $(srcip)</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="100202" level="10">
+    <if_sid>100201</if_sid>
+    <user>^admin$|^root$|^administrator$</user>
+    <description>Synology: login ด้วย account default ($(dstuser)) จาก $(srcip) — ควรปิด account นี้</description>
+    <mitre><id>T1078</id></mitre>
+    <group>authentication_success,policy_violation,</group>
+  </rule>
+
+  <rule id="100203" level="8">
+    <if_sid>100201</if_sid>
+    <time>8 pm - 6 am</time>
+    <description>Synology: $(dstuser) login นอกเวลางาน จาก $(srcip)</description>
+    <mitre><id>T1078</id></mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="100204" level="5">
+    <if_sid>100200</if_sid>
+    <match>failed to sign in|failed to log in</match>
+    <description>Synology: login ผิด user=$(dstuser) จาก $(srcip)</description>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="100205" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>100204</if_matched_sid>
+    <same_srcip />
+    <description>Synology: brute force — login ผิด 5 ครั้งใน 2 นาที จาก $(srcip)</description>
+    <mitre><id>T1110</id></mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="100206" level="10">
+    <if_sid>100200</if_sid>
+    <match>was blocked via</match>
+    <description>Synology: Auto Block บล็อก IP $(srcip) ($(service))</description>
+    <mitre><id>T1110</id></mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- ===== Service / config ===== -->
+  <rule id="100210" level="5">
+    <if_sid>100200</if_sid>
+    <match>System successfully started</match>
+    <description>Synology: เปิด service $(service)</description>
+    <group>config_changed,</group>
+  </rule>
+
+  <rule id="100211" level="10">
+    <if_sid>100210</if_sid>
+    <field name="service">SSH|Telnet|rsync|FTP</field>
+    <description>Synology: เปิด $(service) — ตรวจว่าใครเปิดและตั้งใจหรือไม่</description>
+    <mitre><id>T1021</id></mitre>
+    <group>config_changed,</group>
+  </rule>
+
+  <rule id="100212" level="3">
+    <if_sid>100200</if_sid>
+    <match>System successfully stopped</match>
+    <description>Synology: ปิด service $(service)</description>
+    <group>config_changed,</group>
+  </rule>
+
+  <!-- ===== File share ===== -->
+  <!-- level 2 = เก็บไว้ correlate แต่ไม่ขึ้น alert (เกิดบ่อยมาก) -->
+  <rule id="100220" level="2">
+    <if_sid>100200</if_sid>
+    <match>accessed shared folder</match>
+    <description>Synology: $(dstuser) เข้า shared folder $(share) จาก $(srcip)</description>
+  </rule>
+
+</group>

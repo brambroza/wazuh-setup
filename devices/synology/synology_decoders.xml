@@ -1,0 +1,51 @@
+<!--
+  Synology DSM (Log Center → Log Sending, format BSD) — custom decoders
+  ติดตั้ง: sudo ./devices/synology/install.sh
+  ตัวอย่าง log:
+    ... NIS-SynoDrive Connection: User [u1] from [192.168.55.58] signed in to [DSM] successfully via [password].
+    ... NIS-SynoDrive Connection: User [u1] from [EPSON87E16E(192.168.55.59)] via [CIFS(SMB3)] accessed shared folder [home].
+    ... NIS-SynoDrive System: System successfully started [SSH service].
+-->
+<decoder name="synology">
+  <program_name>^Connection$|^System$</program_name>
+</decoder>
+
+<!-- login สำเร็จ -->
+<decoder name="synology-signin">
+  <parent>synology</parent>
+  <prematch type="pcre2">signed in to \[.*\] successfully</prematch>
+  <regex type="pcre2">^User \[([^\]]+)\] from \[(?:[^\]]*\()?([0-9A-Fa-f:.]+)\)?\] signed in to \[([^\]]+)\] successfully via \[([^\]]+)\]</regex>
+  <order>dstuser,srcip,service,method</order>
+</decoder>
+
+<!-- login ผิด -->
+<decoder name="synology-signin-fail">
+  <parent>synology</parent>
+  <prematch type="pcre2">failed to (?:sign|log) in</prematch>
+  <regex type="pcre2">^User \[([^\]]*)\] from \[(?:[^\]]*\()?([0-9A-Fa-f:.]+)\)?\] failed to (?:sign|log) in to \[([^\]]+)\]</regex>
+  <order>dstuser,srcip,service</order>
+</decoder>
+
+<!-- เข้า shared folder -->
+<decoder name="synology-share">
+  <parent>synology</parent>
+  <prematch type="pcre2">accessed shared folder</prematch>
+  <regex type="pcre2">^User \[([^\]]+)\] from \[(?:[^\]]*\()?([0-9A-Fa-f:.]+)\)?\] via \[([^\]]+)\] accessed shared folder \[([^\]]+)\]</regex>
+  <order>dstuser,srcip,protocol,share</order>
+</decoder>
+
+<!-- Auto Block -->
+<decoder name="synology-autoblock">
+  <parent>synology</parent>
+  <prematch type="pcre2">was blocked via</prematch>
+  <regex type="pcre2">^Host \[([^\]]+)\] was blocked via \[([^\]]+)\]</regex>
+  <order>srcip,service</order>
+</decoder>
+
+<!-- เปิด/ปิด service -->
+<decoder name="synology-service">
+  <parent>synology</parent>
+  <prematch type="pcre2">^System successfully (?:started|stopped)</prematch>
+  <regex type="pcre2">^System successfully (started|stopped) \[([^\]]+)\]</regex>
+  <order>action,service</order>
+</decoder>

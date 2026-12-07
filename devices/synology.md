@@ -16,10 +16,25 @@ sudo ./syslog/add-syslog-source.sh synology-<site> <nas-ip>
 3. Control Panel → File Services → SMB → Advanced → เปิด **transfer logs**
    (ใช้จับการแก้/ลบไฟล์จำนวนมาก = พฤติกรรม ransomware)
 
-## 3. ข้อจำกัด
-Wazuh **ไม่มี decoder ของ Synology** — log เข้าแต่ยังไม่แยก field / ไม่มี rule แจ้งเตือน
-ต้องเพิ่ม custom decoder + rule ใน `/var/ossec/etc/decoders/local_decoder.xml` และ `rules/local_rules.xml`
-(เก็บตัวอย่าง log จาก `/var/log/synology-<site>.log` 20–30 บรรทัดก่อนเขียน)
+## 3. Decoder + rule (แจ้งเตือนใน Dashboard)
+```bash
+sudo ./devices/synology/install.sh
+```
+| Rule | Level | เหตุการณ์ |
+|---|---|---|
+| 100201 | 3 | login สำเร็จ |
+| 100202 | 10 | login ด้วย admin / root |
+| 100203 | 8 | login นอกเวลางาน (20:00–06:00) |
+| 100204 | 5 | login ผิด |
+| 100205 | 10 | brute force (ผิด 5 ครั้ง / 2 นาที จาก IP เดียว) |
+| 100206 | 10 | Auto Block บล็อก IP |
+| 100210 / 100211 | 5 / 10 | เปิด service / เปิด SSH, Telnet, rsync, FTP |
+| 100212 | 3 | ปิด service |
+| 100220 | 2 | เข้า shared folder (ไม่ขึ้น alert, เกิดบ่อย) |
+
+Dashboard → Threat Hunting → `rule.groups: synology`
+
+ยังไม่มี: rule ลบ/แก้ไฟล์จำนวนมาก (ransomware) — ต้องได้ตัวอย่าง SMB transfer log ก่อน
 
 ## 4. Hardening ที่ NAS (สำคัญกว่า monitor)
 - [ ] Immutable Snapshot (Snapshot Replication, DSM 7.2+)
